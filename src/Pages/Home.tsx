@@ -1,288 +1,199 @@
-import { useEffect, useState } from "react";
-import {
-  FaGithub,
-  FaInstagram,
-  FaWhatsapp,
-  FaLinkedin,
-  FaUniversity,
-} from "react-icons/fa";
-import InteractiveParticles from "./components/InteractiveParticles";
-import fotoDylan from "./images/Foto Dylan.jpeg";
-import { HomeIcon } from "@heroicons/react/16/solid";
-import SkillsSection from "./components/SkillsInteractions";
-import { useTranslation } from "react-i18next";
-import LanguageDropdown from "./components/LanguageDropdown";
-import Certificates from "./components/Certificates";
+import React, { useState } from "react";
 
-const socialLinks = [
-  {
-    icon: <FaGithub size={28} />,
-    href: "https://github.com/FelipeDylanMar?tab=repositories",
-    label: "github",
-  },
-  {
-    icon: <FaInstagram size={28} />,
-    href: "https://www.instagram.com/priv.dylanxz/",
-    label: "instagram",
-  },
-  {
-    icon: <FaWhatsapp size={28} />,
-    href: "https://wa.me/5592994845459?text=Olá%20Felipe,%20quero%20saber%20mais%20sobre%20seu%20trabalho!",
-    label: "whatsapp",
-  },
-  {
-    icon: <FaLinkedin size={28} />,
-    href: "https://www.linkedin.com/in/felipe-dylan-0b306b228/",
-    label: "linkedin",
-  },
-];
+const UploadCloudIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    className="w-4 h-4"
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+    strokeWidth={2}
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M3 15a4 4 0 01.88-7.904 5.002 5.002 0 0110.04 0A4.002 4.002 0 0121 15H3z"
+    />
+    <path strokeLinecap="round" strokeLinejoin="round" d="M12 12v9m-4-4l4-4 4 4" />
+  </svg>
+);
 
-const Home = () => {
-  const [activeSection, setActiveSection] = useState("home");
-  const [hoveredSection, setHoveredSection] = useState("");
-  const { t } = useTranslation();
+const SettingsIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    className="w-4 h-4"
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+    strokeWidth={2}
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M12 8c-1.105 0-2 .895-2 2s.895 2 2 2 2-.895 2-2-.895-2-2-2z"
+    />
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M19.4 15a7.972 7.972 0 00.6-3 7.972 7.972 0 00-.6-3l2.1-1.7-2-3.5-2.5 1a7.9 7.9 0 00-2.5-1.4L14 2h-4l-.5 2.4a7.9 7.9 0 00-2.5 1.4l-2.5-1-2 3.5 2.1 1.7a7.972 7.972 0 000 6l-2.1 1.7 2 3.5 2.5-1a7.9 7.9 0 002.5 1.4L10 22h4l.5-2.4a7.9 7.9 0 002.5-1.4l2.5 1 2-3.5-2.1-1.7z"
+    />
+  </svg>
+);
 
-  const [formData, setFormData] = useState({
-    projeto: "",
-    email: "",
-    sobreVoce: "",
-  });
+const HistoryIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    className="w-4 h-4"
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+    strokeWidth={2}
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M12 8v4l3 3m-9-3a9 9 0 1111.996 8.083M3 3v5h5"
+    />
+  </svg>
+);
 
-  const [status, setStatus] = useState("");
+const BarChartIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    className="w-4 h-4"
+    fill="none"
+    viewBox="0 0 24 24"
+    stroke="currentColor"
+    strokeWidth={2}
+  >
+    <path strokeLinecap="round" strokeLinejoin="round" d="M3 3v18h18" />
+    <path strokeLinecap="round" strokeLinejoin="round" d="M9 17v-6m4 6v-10m4 10v-4" />
+  </svg>
+);
 
-  const sections = [
-    { id: "home", label: t("home"), icon: <HomeIcon className="w-6 h-6" /> },
-    {
-      id: "more-about",
-      label: t("contact"),
-      icon: <HomeIcon className="w-6 h-6" />,
-    },
-  ];
+export default function Dashboard() {
+  const [image, setImage] = useState<string | null>(null);
 
-  useEffect(() => {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          setActiveSection(entry.target.id);
-        }
-      });
-    });
-
-    sections.forEach(({ id }) => {
-      const sectionElement = document.getElementById(id);
-      if (sectionElement) observer.observe(sectionElement);
-    });
-
-    return () => observer.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
-  const handleSave = async () => {
-    setStatus("Enviando...");
-
-    try {
-      const response = await fetch(
-        "https://portfolio-backend-xf3m.onrender.com/send-project-request",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            tipoProjeto: formData.projeto,
-            email: formData.email,
-            sobreVoce: formData.sobreVoce,
-          }),
-        }
-      );
-
-      if (response.ok) {
-        setStatus("E-mail enviado com sucesso!");
-        setFormData({ projeto: "", email: "", sobreVoce: "" });
-      } else {
-        setStatus("Erro ao enviar o e-mail.");
-      }
-    } catch (error) {
-      console.error("Erro ao conectar com o servidor:", error);
-      setStatus("Erro ao conectar ao servidor.");
+  const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setImage(URL.createObjectURL(file));
     }
   };
 
   return (
-    <div className="relative flex flex-col min-h-screen bg-black text-indigo-200 overflow-x-hidden">
-      <InteractiveParticles />
-      <nav className="top-nav shadow-md py-2 bg-black">
-        <ul className="flex flex-wrap justify-center items-center gap-4 sm:gap-8">
-          {sections.map(({ id, label, icon }) => (
-            <li key={id}>
+    <div className="min-h-screen flex bg-gray-100">
+      {/* Sidebar */}
+      <aside className="w-64 bg-white shadow-md hidden md:block">
+        <div className="p-6 text-xl font-bold border-b">Dashboard</div>
+        <nav className="p-4">
+          <ul className="space-y-2">
+            <li>
               <a
-                href={`#${id}`}
-                onMouseEnter={() => setHoveredSection(id)}
-                onMouseLeave={() => setHoveredSection("")}
-                className={`flex items-center px-4 py-2 transition-all duration-300 rounded-lg ${
-                  activeSection === id
-                    ? "text-blue-500 font-bold"
-                    : "text-gray-400"
-                }`}
+                href="#"
+                className="block p-3 rounded-lg hover:bg-gray-200 transition"
               >
-                <div className="flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-indigo-500 transition">
-                  {icon}
-                  <span className="text-sm">
-                    {hoveredSection === "more-about" && id === "more-about"
-                      ? t("letsContact")
-                      : t(label)}
-                  </span>
-                </div>
+                Painel Inicial
               </a>
             </li>
-          ))}
-          <LanguageDropdown />
-        </ul>
-      </nav>
-
-      <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-center mt-12 z-10">
-        {t("webDeveloper")}
-      </h1>
-
-      <main className="relative flex flex-col md:flex-row items-center justify-center flex-1 px-4 py-8 z-10 gap-8">
-        <section
-          id="home"
-          className="w-full max-w-5xl bg-slate-800 p-6 sm:p-8 rounded-lg shadow-lg"
-        >
-          <div className="flex flex-col md:flex-row items-center md:items-start gap-6">
-            <div className="w-48 h-48 sm:w-60 sm:h-60 md:w-70 md:h-60 overflow-hidden border-4 border-white rounded-3xl">
-              <img
-                src={fotoDylan}
-                alt="Foto Dylan"
-                className="w-full h-full object-cover max-w-full"
-              />
-            </div>
-            <div className="text-center md:text-left max-w-md w-full">
-              <h2 className="text-xl sm:text-2xl font-semibold">
-                {t("aboutMe")}
-              </h2>
-              <p className="text-base sm:text-lg text-gray-300 font-bold mt-2">
-                {t("introText")}
-              </p>
-
-              <h2 className="text-xl sm:text-2xl font-semibold mt-6">
-                {t("formation")}
-              </h2>
-              <p className="text-base sm:text-lg text-gray-300 font-bold mt-2">
-                {t("currentStudy")}
-              </p>
-              <div className="flex items-center mt-2">
-                <a
-                  href="https://presencial.fametro.edu.br/cursos/sistemas-de-informacao/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-blue-500 hover:underline text-lg"
-                >
-                  <FaUniversity className="text-xl" />
-                  Fametro
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <SkillsSection />
-      <Certificates />
-
-      <section
-        id="more-about"
-        className="p-6 bg-gray-900 text-white rounded-lg shadow-lg mt-20 mx-auto w-[95%] sm:w-[90%] md:w-[80%] max-w-5xl"
-      >
-        <div className="flex flex-col items-center p-2">
-          <img
-            src={fotoDylan}
-            alt="Foto Dylan"
-            className="w-24 h-24 sm:w-32 sm:h-32 border-4 border-white rounded-full object-cover"
-          />
-          <div className="flex gap-4 mt-4 flex-wrap justify-center">
-            {socialLinks.map(({ icon, href, label }) => (
+            <li>
               <a
-                key={href}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-3 bg-gray-800 rounded-full hover:bg-gray-700 transition"
-                aria-label={label}
+                href="#"
+                className="block p-3 rounded-lg hover:bg-gray-200 transition"
               >
-                {icon}
+                Relatórios
               </a>
-            ))}
-          </div>
-        </div>
+            </li>
+            <li>
+              <a
+                href="#"
+                className="block p-3 rounded-lg hover:bg-gray-200 transition"
+              >
+                Configurações
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </aside>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
-          <div>
-            <label
-              htmlFor="projeto"
-              className="block text-lg font-semibold mb-1"
-            >
-              {t("projectType")}
-            </label>
-            <textarea
-              id="projeto"
-              name="projeto"
-              value={formData.projeto}
-              onChange={handleChange}
-              className="p-3 w-full bg-gray-800 text-white rounded-lg"
-              placeholder={t("projectPlaceholder")}
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col">
+        {/* Topbar */}
+        <header className="bg-white shadow p-4 flex justify-between items-center">
+          <h1 className="text-xl font-semibold">
+            SaaS de Visão Computacional para Indústrias
+          </h1>
+          <div className="flex items-center space-x-4">
+            <span className="text-gray-600">Usuário</span>
+            <div className="w-10 h-10 rounded-full bg-gray-300" />
+          </div>
+        </header>
+
+        {/* Content */}
+        <main className="flex-1 p-6 space-y-6 overflow-auto">
+          {/* Upload Section */}
+          <div className="flex flex-col items-center space-y-4">
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleUpload}
+              className="hidden"
+              id="upload-input"
             />
-          </div>
-          <div>
             <label
-              htmlFor="email"
-              className="block text-lg font-semibold mb-1 whitespace-nowrap"
+              htmlFor="upload-input"
+              className="cursor-pointer inline-flex items-center gap-2 bg-blue-600 text-white font-semibold px-4 py-2 rounded hover:bg-blue-700 transition"
             >
-              {t("interest")}
+              <UploadCloudIcon />
+              Upload de Imagem
             </label>
-            <textarea
-              id="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              className="p-3 w-full bg-gray-800 text-white rounded-lg"
-              placeholder={t("interestPlaceholder")}
-            />
+            {image && (
+              <img
+                src={image}
+                alt="Preview"
+                className="max-w-md rounded shadow"
+              />
+            )}
           </div>
-        </div>
 
-        <div className="mt-4">
-          <label
-            htmlFor="sobreVoce"
-            className="block text-lg font-semibold mb-1"
-          >
-            {t("aboutYou")}
-          </label>
-          <textarea
-            id="sobreVoce"
-            name="sobreVoce"
-            value={formData.sobreVoce}
-            onChange={handleChange}
-            className="p-3 w-full bg-gray-800 text-white rounded-lg h-32"
-            placeholder={t("aboutYouPlaceholder")}
-          />
-          <button
-            onClick={handleSave}
-            className="w-full sm:w-auto mt-4 bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-lg transition"
-          >
-            {t("send")}
-          </button>
-          {status && <p className="mt-2 text-lg">{status}</p>}
-        </div>
-      </section>
+          {/* Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bg-white rounded-lg shadow p-6 space-y-2">
+              <h2 className="text-lg font-semibold">Análise da Imagem</h2>
+              <p>
+                <strong>Defeitos Detectados:</strong> 2
+              </p>
+              <p>
+                <strong>Total de Itens:</strong> 51
+              </p>
+              <p>
+                <strong>Linha de Produção:</strong> Linha A
+              </p>
+            </div>
 
-      <footer className="relative p-4 text-center z-10 mt-10">
-        <p>{t("footerText")}</p>
-      </footer>
+            <div className="bg-white rounded-lg shadow p-6 space-y-2">
+              <h2 className="text-lg font-semibold">Resultados da Análise</h2>
+              <ul className="list-disc list-inside">
+                <li>Risco na superfície</li>
+                <li>Peça desalinhada</li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex justify-end gap-2">
+            <button className="flex items-center gap-1 px-4 py-2 border border-gray-400 rounded hover:bg-gray-200 transition text-gray-700">
+              <BarChartIcon /> Dashboard
+            </button>
+            <button className="flex items-center gap-1 px-4 py-2 border border-gray-400 rounded hover:bg-gray-200 transition text-gray-700">
+              <HistoryIcon /> Histórico
+            </button>
+            <button className="flex items-center gap-1 px-4 py-2 border border-gray-400 rounded hover:bg-gray-200 transition text-gray-700">
+              <SettingsIcon /> Configurações
+            </button>
+          </div>
+        </main>
+      </div>
     </div>
   );
-};
-
-export default Home;
+}
