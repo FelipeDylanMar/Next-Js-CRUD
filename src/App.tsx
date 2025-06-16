@@ -1,16 +1,8 @@
-import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
-import { AuthProvider } from "./hooks/AuthContext";
-import Home from "./Pages/Home";
+import AppRouter from "./Router/AppRouter";
 
 function App() {
   return (
-    <Router>
-      <AuthProvider>
-        <Routes>
-            <Route path="/" element={<Home />} />
-        </Routes>
-      </AuthProvider>
-    </Router>
+    <AppRouter/>
   );
 }
 

@@ -2,6 +2,7 @@ interface SignUpData {
     email: string;
     password: string;
   }
+
   
   export async function signUp(userData: SignUpData): Promise<string> {
     try {
